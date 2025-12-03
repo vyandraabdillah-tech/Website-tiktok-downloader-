@@ -1,52 +1,38 @@
 <!doctype html>
 <html>
 <head>
-  <meta charset="utf-8" />
-  <title>TikTok Downloader</title>
-  <style>
-    body { font-family: Arial; max-width: 600px; margin: 50px auto; }
-    input { width: 70%; padding: 10px; }
-    button { padding: 10px 15px; }
-    #log { margin-top: 15px; color: #333; }
-  </style>
+  <meta charset="utf-8">
+  <title>TikTok Downloader Simpel</title>
 </head>
 <body>
-  <h2>TikTok Downloader</h2>
-  <input id="url" placeholder="Tempel URL TikTok di sini..." />
-  <button id="go">Download</button>
-
-  <div id="log"></div>
+<h2>TikTok Downloader Simpel</h2>
+<input id="url" placeholder="Tempel URL TikTok..." style="width:60%" />
+<button id="go">Download</button>
+<div id="log"></div>
 
 <script>
 document.getElementById("go").onclick = async () => {
   const url = document.getElementById("url").value.trim();
   const log = document.getElementById("log");
-
-  if (!url) return log.textContent = "URL tidak boleh kosong";
-
+  if (!url) { log.textContent="Masukkan URL dulu"; return; }
   log.textContent = "Memproses...";
 
   try {
-    const response = await fetch("/api/download", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url })
-    });
+    // API gratis contoh (CORS sudah support)
+    const apiUrl = `https://tikfast.net/api?url=${encodeURIComponent(url)}`;
 
-    if (!response.ok) {
-      const err = await response.json();
-      log.textContent = "Error: " + err.error;
-      return;
-    }
+    const response = await fetch(apiUrl);
+    const data = await response.json();
 
-    const blob = await response.blob();
+    if(!data?.video) { log.textContent="Gagal, video tidak ditemukan"; return; }
+
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = data.video; // link langsung video
     a.download = "tiktok.mp4";
     a.click();
     log.textContent = "Download dimulai!";
-  } catch (e) {
-    log.textContent = "Gagal: " + e.message;
+  } catch(e) {
+    log.textContent = "Error: "+e.message;
   }
 };
 </script>
