@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>TikTok Downloader</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 50px auto; }
+    input { width: 70%; padding: 10px; }
+    button { padding: 10px 15px; }
+    #log { margin-top: 15px; color: #333; }
+  </style>
+</head>
+<body>
+  <h2>TikTok Downloader</h2>
+  <input id="url" placeholder="Tempel URL TikTok di sini..." />
+  <button id="go">Download</button>
+
+  <div id="log"></div>
+
+<script>
+document.getElementById("go").onclick = async () => {
+  const url = document.getElementById("url").value.trim();
+  const log = document.getElementById("log");
+
+  if (!url) return log.textContent = "URL tidak boleh kosong";
+
+  log.textContent = "Memproses...";
+
+  try {
+    const response = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      log.textContent = "Error: " + err.error;
+      return;
+    }
+
+    const blob = await response.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tiktok.mp4";
+    a.click();
+    log.textContent = "Download dimulai!";
+  } catch (e) {
+    log.textContent = "Gagal: " + e.message;
+  }
+};
+</script>
+</body>
+</html>
